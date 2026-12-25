@@ -1,0 +1,5 @@
+renders/frames/
+renders/_grid/
+*.blend1
+__pycache__/
+*.task
