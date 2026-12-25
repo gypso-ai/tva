@@ -1,62 +1,81 @@
-# Miss Minutes 表情 Demo（Blender 5.3.1）
+# Miss Minutes: a full-body expression rig in Blender
 
-![8 个表情](renders/emotions_sheet.png)
+Eight emotions acted with face, limbs and clock dial. The face is fully procedural: Geometry Nodes shapes driven by sliders that use the blendshape names of Google's MediaPipe Face Landmarker.
 
-只有角色本身，没有场景和道具。对应 `reference/emotional.png` 的 8 个表情，每个 108 帧（4.5 秒，24 fps），首尾都回到中性姿势，可单独循环。
+[![Tech breakdown: render passes, exploded view, virtual camera, face rig, performance data](renders/tech_breakdown.webp)](renders/tech_breakdown.mp4)
 
-## 文件
+*Highlights from the tech breakdown. Click for the full 60-second film with sound (1080p, on-screen text in Chinese).*
 
-| 路径 | 内容 |
+| | |
 | --- | --- |
-| `miss_minutes_emotions.blend` | 工程文件，打开按空格即可播放 |
-| `renders/emotions_board.mp4` | 8 个表情同屏，排列与参考图一致 |
-| `renders/emotions_reel.mp4` | 8 个表情依次播放，1080×1080，36 秒 |
-| `renders/emotions_sheet.png` | 参考图与成品对照 |
-| `renders/clips/`、`renders/stills/` | 每个表情的单独视频和静帧 |
+| Blender | 5.3.1, EEVEE |
+| Geometry | 120,000 triangles in 92 mesh and curve objects, including hidden effects such as steam and tears |
+| Rig | 88 control channels, 216 drivers, 3,831 Geometry Nodes nodes |
+| Animation | 8 looping actions, 864 frames at 24 fps, 4,672 keyframes |
 
-## 时间轴
+## The eight emotions
 
-| 帧 | 表情 | 脸 | 肢体 | 表盘 |
+[![All eight emotions playing side by side](renders/emotions_board.webp)](renders/emotions_board.mp4)
+
+Each clip lasts 108 frames (4.5 seconds) and starts and ends on the same neutral pose, so it loops on its own. There is no set and there are no props, only the character.
+
+| Frames | Emotion | Face | Body | Dial |
 | --- | --- | --- | --- | --- |
-| 1–108 | HAPPY | 笑容绽开，眯成 ^ ^ | 摊手亮相、左右脚跟点地，捂脸笑着踮脚，后踢腿挥手 | 刻度转四分之一圈到位，每次弹跳走一格 |
-| 109–216 | SUSPICIOUS | 一眉压低一眉挑起，斜视 | 后仰侧身、托下巴、点脚，两步逼近并摇手指 | 随视线一格一格倒转，再猛地弹回 |
-| 217–324 | EXCITED | 眼睛放光，张嘴大笑 | 开合跳，握拳原地小跑，再次开合跳 | 整个钟像硬币一样自转，刻度外弹、飞转 |
-| 325–432 | ANGRY | 由橙变红，咬牙后绷成倒弧嘴 | 叉开腿蓄力，左右轮流跺脚挥拳，最后叉腰指人 | 刻度颤抖、向外炸开 |
-| 433–540 | TEARFUL | 泪水蓄满后滚落 | 内八字缩成一团，抽泣两次，用手背擦眼睛 | 刻度下垂、收缩 |
-| 541–648 | DEADPAN | 眼皮拉平，一次慢眨眼 | 全身静止，只抬起一只手“真的吗？”再垂下 | 像秒针一样每半秒走一格 |
-| 649–756 | BORED | 翻白眼，叹气 | 托腮歪倒、脚踝交叉，手臂像钟摆一样晃，叹气时膝盖发软 | 随翻白眼转半圈，叹气时倒退 |
-| 757–864 | PUZZLED | 歪头看天，波浪嘴 | 挠头、脚尖蹭地，换边再想，最后耸肩摊手 | 像齿轮一样正转、停住、反转 |
+| 1–108 | Happy | Smile blooms, eyes squeeze into ^ ^ | Open-palm "ta-da", heel digs, giggles behind one hand, back-kick and wave | Marks advance a quarter turn, then one step per bounce |
+| 109–216 | Suspicious | One brow down, one up, side-eye | Turns a shoulder, holds her chin, creeps closer and wags a finger | Ticks backwards with her gaze, then snaps back |
+| 217–324 | Excited | Wide shiny eyes, huge open smile | Star jump, runs on the spot, second star jump | The whole clock spins like a coin; marks burst outward |
+| 325–432 | Angry | Turns red, clenched teeth, then a hard frown | Stomps, pumps her fists, points at you | Marks rattle and burst outward |
+| 433–540 | Tearful | Eyes fill up and spill over | Pigeon toes, two sobs, wipes an eye with her glove | Marks sag and shrink |
+| 541–648 | Deadpan | Flat lids, one very slow blink | Completely still, except for one limp "really?" hand | Ticks like a second hand, once every half second |
+| 649–756 | Bored | Eye-roll and a long sigh | Slumps onto her fist, ankles crossed, one arm swinging | Rolls half a turn with her eyes, then runs backwards |
+| 757–864 | Puzzled | Looks up, squiggly mouth | Scratches her head, tries the other side, shrugs | Turns forward, stops, turns back, like gears |
 
-肢体姿势参考了《洛基》剧照和海报中的习惯动作：摊手、脚跟点地、侧身前倾、手举到脸旁、双腿交叉。
+The [comparison sheet](renders/emotions_sheet.png) shows the results next to the reference image.
 
-## 怎么调表情
+## Getting started
 
-选中角色头顶的 `MM_FaceCtrl`，在“物体属性 → 自定义属性”里拖滑块，脸会实时变形。
+Open `miss_minutes_emotions.blend` and press Space.
 
-- 前 51 个滑块使用 Google MediaPipe Face Landmarker 的 blendshape 名称（`mouthSmileLeft`、`browInnerUp` 等）。Left / Right 指角色自己的左右，所以 Left 在画面右侧。其中 `cheekPuff`、`jawForward`、`mouthClose`、`mouthRollUpper` 仅为兼容保留，拖动没有效果。
-- `x_` 开头的是卡通专用项：瞳孔大小、泪水、变红、蒸汽、咬牙、手型等。
-- 表盘用 `x_dialTurn`（刻度转动，单位小时）和 `x_dialPulse`（刻度外弹或收缩）控制；整个钟自转用 `MM_Root` 的 Z 旋转。
-- 肢体直接移动空物体：`MM_BodyCtrl`、`MM_HandL/R`、`MM_ElbowL/R`、`MM_FootL/R`。这里的 L / R 指画面左右。手臂和腿会自动跟随。
-- 时间轴上的动画会覆盖手动数值。想自由摆表情，先在 NLA 编辑器里静音 `Emotions` 轨道。
-- 每个表情是一个独立动作（`EMO_HAPPY` 等），在 NLA 里可以换顺序、拉伸或混合。
+To pose her yourself, first mute the `Emotions` tracks in the NLA editor, because the animation overrides manual values. Then:
 
-## 用真人表情驱动
+- **Face:** select `MM_FaceCtrl` above her head and drag the sliders under *Object Properties → Custom Properties*. The mesh updates live.
+- **Limbs:** move the empties `MM_BodyCtrl`, `MM_HandL/R`, `MM_ElbowL/R` and `MM_FootL/R`. Arms and legs follow.
+- **Dial:** `x_dialTurn` moves the hour marks (in hours) and `x_dialPulse` pushes them out or pulls them in. Rotate `MM_Root` around Z to spin the whole clock.
+
+Good to know:
+
+- The first 51 sliders are MediaPipe blendshapes, such as `mouthSmileLeft` and `browInnerUp`. Sliders starting with `x_` are cartoon extras: pupil size, tears, rage, steam, clenched teeth, hand shapes.
+- On the face, *Left* and *Right* are the character's own, so *Left* is on the right side of the screen. On the limb controls, L and R are screen sides.
+- `cheekPuff`, `jawForward`, `mouthClose` and `mouthRollUpper` exist for compatibility only and have no effect.
+- Each emotion is a separate action (`EMO_HAPPY` and so on) that you can reorder, stretch or blend in the NLA editor.
+
+## Drive her with a real face
 
 ```powershell
 pip install mediapipe
-python scripts\human_capture.py face_landmarker.task 你的视频.mp4 capture.json
-blender -b miss_minutes_emotions.blend --python scripts\human_apply.py -- capture.json 输出.blend
+python scripts\human_capture.py face_landmarker.task your_video.mp4 capture.json
+blender -b miss_minutes_emotions.blend --python scripts\human_apply.py -- capture.json output.blend
 ```
 
-模型文件的下载地址写在 `human_capture.py` 开头。只迁移面部，身体保持中性姿势。照片和视频输入都已用谷歌的示例人像跑通；真人长视频的效果还没有验证。
+The download link for the model file is at the top of `human_capture.py`. Only the face is transferred; the body stays neutral. Photo and video input have both been tested with Google's sample portrait, but not yet with longer footage of a real performance.
 
-## 数据来源说明
+## Files
 
-- 用到的谷歌开源内容是 MediaPipe 的人脸模型和 blendshape 标准。
-- 8 个表情和肢体动作按 FACS 面部动作单元与剧照手工设计，没有用数据集训练或拟合。
-- 谷歌的 Facial Expression Comparison 数据集没有用上，尝试过的下载地址都返回 404。
+| Path | Contents |
+| --- | --- |
+| `miss_minutes_emotions.blend` | The project file |
+| `renders/tech_breakdown.mp4` | 60-second tech breakdown, 1920×1080, with sound |
+| `renders/emotions_reel.mp4` | All eight emotions in a row, 1080×1080, 36 seconds |
+| `renders/emotions_board.mp4` | All eight emotions side by side |
+| `renders/clips/`, `renders/stills/` | One video and one still per emotion |
+| `scripts/emotions.py` | Timing and poses of every performance |
+| `scripts/gn.py` | Shape formulas for eyes, brows, mouth and limbs |
+| `scripts/rig.py` | How the sliders drive those shapes |
+| `scripts/char_mm.py` | Body, gloves and boots |
 
-## 重新生成
+## Rebuild everything
+
+Run these from the repository root. `blender` and `ffmpeg` must be on your PATH, and the Python scripts need Pillow, NumPy and OpenCV. The fonts used in the videos ship with Windows.
 
 ```powershell
 blender -b --factory-startup --python scripts\build.py
@@ -64,8 +83,38 @@ blender -b miss_minutes_emotions.blend --python scripts\render.py -- renders\fra
 python scripts\package.py
 ```
 
-表演节奏和姿势都在 `scripts/emotions.py`，脸部形状公式在 `scripts/gn.py`，滑块与形状的对应关系在 `scripts/rig.py`。身体、手套和鞋沿用原工程的 `char_mm.py`。
+<details>
+<summary>Rebuild the tech breakdown film</summary>
 
-## 声明
+This needs the frames in `renders\frames` from the step above.
 
-Miss Minutes 是漫威影业 / 迪士尼《洛基》中的角色，版权归其所有。本仓库是非官方的爱好者学习作品，与版权方无关，不附带任何商用授权。
+```powershell
+$jobs = @(
+  "dump",
+  "pass wire 1-60,217-249 100",   "pass beauty 1-96,377-417 100", "pass clay 233-273 100",
+  "pass normal 257-297 100",      "pass depth 281-321 100",       "pass id 305-345 100",
+  "pass line 329-369 100",        "pass flat 353-393 100",
+  "explode beauty 0-239",         "explode wire 0-110",
+  "orbit main 0-191",             "orbit witness 0-191",
+  "slider beauty 0-191",          "slider wire 0-191"
+)
+$jobs += "wire","clay","normal","depth","id","line","flat","beauty" | ForEach-Object { "pass $_ 409-504 50" }
+foreach ($j in $jobs) {
+  blender -b miss_minutes_emotions.blend --python scripts\breakdown_render.py -- elements $j.Split(" ")
+}
+python scripts\breakdown_comp.py elements film
+```
+
+The result is `film\tech_breakdown.mp4`. Every value, curve, motion trail and driver formula in the film is exported from the project file. The soundtrack is synthesised by `breakdown_comp.py`.
+
+</details>
+
+## How the expressions were made
+
+- The expressions were designed by hand, using action units from the Facial Action Coding System (FACS) as a guide. They were not trained on or fitted to a dataset.
+- The slider names and the face capture come from Google's open-source MediaPipe.
+- The body language borrows habits seen in stills and posters from *Loki*: open palms, heel digs, leaning in, a hand beside the face, crossed legs.
+
+## Disclaimer
+
+This is unofficial fan work made for learning, and it is not affiliated with or endorsed by the rights holders. Miss Minutes is a character from Marvel Studios' *Loki*, and all rights belong to Marvel and Disney. No licence for commercial use is granted.
